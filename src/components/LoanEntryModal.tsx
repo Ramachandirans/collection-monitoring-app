@@ -6,6 +6,7 @@ import Select from './common/Select'
 import type { Customer, LoanDraft, PaymentCadence } from '../types/collection'
 import { calculateDueDate, getTodayDate } from '../utils/loans'
 import { loanSchema } from '../schemas/loanSchema'
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock'
 
 interface LoanEntryModalProps {
   customer: Customer
@@ -16,6 +17,7 @@ interface LoanEntryModalProps {
 
 function LoanEntryModal({ customer, defaultCadence, onClose, onSave }: Readonly<LoanEntryModalProps>) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  useBodyScrollLock(true)
   const [principal, setPrincipal] = useState('')
   const [cadence, setCadence] = useState<PaymentCadence>(defaultCadence)
   const [installmentLimit, setInstallmentLimit] = useState('')

@@ -3,12 +3,14 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import Button from '../components/common/Button'
 import { useAuth } from '../features/auth/AuthContext'
 import { CalendarDays, UsersRound, MapPin, ShieldCheck, LogOut, Menu } from 'lucide-react'
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock'
 
 export default function AppLayout() {
   const { logout, role } = useAuth()
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const superAdminVisible = role === 'super-admin'
+  useBodyScrollLock(menuOpen)
 
   useEffect(() => {
     if (!menuOpen) return

@@ -7,6 +7,7 @@ import { useCollectionState } from '../features/collections/CollectionContext'
 import type { Route } from '../types/collection'
 import { routeSchema } from '../schemas/routeSchema'
 import { MapPin, Plus, Pencil, Users, X } from 'lucide-react'
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock'
 
 export default function RoutesPage() {
   const { routes, customers, activeRoutes, addRoute, updateRoute, assignCustomersToRoute } = useCollectionState()
@@ -18,11 +19,21 @@ export default function RoutesPage() {
     customerIds: string[]
   } | null>(null)
   const [errors, setErrors] = useState<{ name?: string; area?: string }>({})
+  const [customerSearch, setCustomerSearch] = useState('')
+  useBodyScrollLock(Boolean(editor))
+
+  const filteredCustomers = customers.filter((customer) =>
+    `${customer.shopName} ${customer.name} ${customer.phone}`
+      .toLowerCase()
+      .includes(customerSearch.trim().toLowerCase()),
+  )
 
   function openNew() {
+    setCustomerSearch('')
     setEditor({ name: '', area: '', active: true, customerIds: [] })
   }
   function openEdit(route: Route) {
+    setCustomerSearch('')
     setEditor({
       route,
       name: route.name,
@@ -138,41 +149,55 @@ export default function RoutesPage() {
                 <legend>
                   <Users size={16} aria-hidden="true" /> Assigned customers
                 </legend>
+                <Input
+                  className="route-assignment-search"
+                  type="search"
+                  aria-label="Search customers to assign"
+                  placeholder="Search by shop, name or phone"
+                  value={customerSearch}
+                  clearable
+                  onClear={() => setCustomerSearch('')}
+                  onChange={(event) => setCustomerSearch(event.target.value)}
+                />
                 <div className="route-assignment-list">
-                  {customers.map((customer) => {
-                    const selected = editor.customerIds.includes(customer.id)
-                    return (
-                      <label className={`route-assignment-option ${selected ? 'is-selected' : ''}`} key={customer.id}>
-                        <input
-                          type="checkbox"
-                          checked={selected}
-                          onChange={(event) => {
-                            setEditor((current) => {
-                              if (!current) return current
-                              const customerIds = event.target.checked
-                                ? [...current.customerIds, customer.id]
-                                : current.customerIds.filter((id) => id !== customer.id)
-                              return { ...current, customerIds }
-                            })
-                          }}
-                        />
-                        <span className="route-assignment-avatar">
-                          {customer.name
-                            .split(/\s+/)
-                            .map((part) => part[0])
-                            .join('')
-                            .slice(0, 2)}
-                        </span>
-                        <span>
-                          <strong>{customer.shopName || customer.name}</strong>
-                          <small>{customer.name}</small>
-                        </span>
-                        <span className="route-assignment-check" aria-hidden="true">
-                          ✓
-                        </span>
-                      </label>
-                    )
-                  })}
+                  {filteredCustomers.length > 0 ? (
+                    filteredCustomers.map((customer) => {
+                      const selected = editor.customerIds.includes(customer.id)
+                      return (
+                        <label className={`route-assignment-option ${selected ? 'is-selected' : ''}`} key={customer.id}>
+                          <input
+                            type="checkbox"
+                            checked={selected}
+                            onChange={(event) => {
+                              setEditor((current) => {
+                                if (!current) return current
+                                const customerIds = event.target.checked
+                                  ? [...current.customerIds, customer.id]
+                                  : current.customerIds.filter((id) => id !== customer.id)
+                                return { ...current, customerIds }
+                              })
+                            }}
+                          />
+                          <span className="route-assignment-avatar">
+                            {customer.name
+                              .split(/\s+/)
+                              .map((part) => part[0])
+                              .join('')
+                              .slice(0, 2)}
+                          </span>
+                          <span>
+                            <strong>{customer.shopName || customer.name}</strong>
+                            <small>{customer.name}</small>
+                          </span>
+                          <span className="route-assignment-check" aria-hidden="true">
+                            ✓
+                          </span>
+                        </label>
+                      )
+                    })
+                  ) : (
+                    <p className="route-assignment-empty">No matching customers</p>
+                  )}
                 </div>
               </fieldset>
               <div className="route-editor-actions">

@@ -7,6 +7,7 @@ import { useCollectionState } from '../features/collections/CollectionContext'
 import type { CustomerLedgerEntry, LoanLedgerEntry, PaymentMode } from '../types/collection'
 import { formatCurrency, formatDate } from '../utils/format'
 import { createCollectionSchema } from '../schemas/collectionSchema'
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock'
 
 function CollectionSheet({
   customer,
@@ -19,6 +20,7 @@ function CollectionSheet({
   onClose: () => void
   onSave: (amount: number, mode: PaymentMode, note: string) => void
 }>) {
+  useBodyScrollLock(true)
   const [amount, setAmount] = useState('')
   const [mode, setMode] = useState<PaymentMode>('Cash')
   const [note, setNote] = useState('')

@@ -726,12 +726,13 @@
     background 140ms ease;
 }
 .select-trigger:hover:not(:disabled) {
-  border-color: #9ab7a1;
+  border-color: #91aa98;
+  background: #fcfdfb;
 }
 .select-trigger:focus-visible {
-  border-color: #6d9f7f;
+  border-color: var(--primary);
   outline: 0;
-  box-shadow: 0 0 0 3px rgb(57 132 83 / 14%);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 .select-trigger:disabled {
   color: #78857e;
@@ -2484,6 +2485,35 @@
 .profile-details strong,
 .profile-details a {
   overflow-wrap: anywhere;
+}
+.customer-profile-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.customer-profile-details > div {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.customer-profile-details > div > span {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 720;
+}
+.customer-profile-details strong,
+.customer-profile-details a {
+  color: #34453a;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-decoration: none;
 }
 .profile-metrics {
   padding: 17px;

@@ -15,6 +15,7 @@ import type {
 import { calculateDueDate, getTodayDate } from '../utils/loans'
 import { customerSchema } from '../schemas/customerSchema'
 import { loanSchema } from '../schemas/loanSchema'
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock'
 
 interface CustomerEntryModalProps {
   agents: Agent[]
@@ -38,6 +39,7 @@ function CustomerEntryModal({
   onSave,
 }: Readonly<CustomerEntryModalProps>) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  useBodyScrollLock(true)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [shopName, setShopName] = useState('')

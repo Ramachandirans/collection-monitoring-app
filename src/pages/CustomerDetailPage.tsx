@@ -97,7 +97,7 @@ export default function CustomerDetailPage() {
         </div>
         <Button onClick={() => setShowLoan(true)}>+ Add New Loan</Button>
       </div>
-      <div className="profile-details">
+      <div className="customer-profile-details">
         <div>
           <span>Customer</span>
           <strong>{customer.name}</strong>
