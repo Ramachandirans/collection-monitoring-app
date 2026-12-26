@@ -4,6 +4,7 @@ import AuthLayout from '../layouts/AuthLayout'
 import LoginPage from '../pages/LoginPage'
 import CollectionsPage from '../pages/CollectionsPage'
 import CustomersPage from '../pages/CustomersPage'
+import CustomerEntryPage from '../pages/CustomerEntryPage'
 import CustomerDetailPage from '../pages/CustomerDetailPage'
 import RoutesPage from '../pages/RoutesPage'
 import SuperAdminPage from '../pages/SuperAdminPage'
@@ -24,6 +25,8 @@ export const router = createBrowserRouter([
           { path: '/', element: <CollectionsPage /> },
           { path: '/collections', element: <CollectionsPage /> },
           { path: '/customers', element: <CustomersPage /> },
+          { path: '/customers/new', element: <CustomerEntryPage /> },
+          { path: '/customers/:customerId/edit', element: <CustomerEntryPage /> },
           { path: '/customers/:customerId', element: <CustomerDetailPage /> },
           { path: '/routes', element: <RoutesPage /> },
           {

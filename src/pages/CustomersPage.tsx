@@ -1,22 +1,21 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Plus } from 'lucide-react'
 import Button from '../components/common/Button'
 import Input from '../components/common/Input'
 import Pagination, { ITEMS_PER_PAGE } from '../components/common/Pagination'
 import Select from '../components/common/Select'
-import CustomerEntryModal from '../components/CustomerEntryModal'
 import { useCollectionState } from '../features/collections/CollectionContext'
-import type { CustomerIntakeDraft, LoanStatusFilter } from '../types/collection'
+import type { LoanStatusFilter } from '../types/collection'
 import { formatCurrency } from '../utils/format'
 
 export default function CustomersPage() {
   const navigate = useNavigate()
-  const { routes, customers, addCustomer } = useCollectionState()
+  const { routes, customers } = useCollectionState()
   const [search, setSearch] = useState('')
   const [routeId, setRouteId] = useState('all')
   const [loanStatus, setLoanStatus] = useState<LoanStatusFilter>('All')
   const [page, setPage] = useState(1)
-  const [showAdd, setShowAdd] = useState(false)
 
   const visible = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -33,11 +32,6 @@ export default function CustomersPage() {
   const currentPage = Math.min(page, pageCount)
   const paged = visible.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
 
-  function saveCustomer(draft: CustomerIntakeDraft) {
-    addCustomer(draft)
-    setShowAdd(false)
-  }
-
   return (
     <section className="mvp-view">
       <div className="mvp-heading mvp-heading-actions">
@@ -45,7 +39,9 @@ export default function CustomersPage() {
           <p className="eyebrow">CUSTOMER DIRECTORY</p>
           <h1>Customers & Loans</h1>
         </div>
-        <Button onClick={() => setShowAdd(true)}>+ Add Customer</Button>
+        <Button onClick={() => navigate('/customers/new')}>
+          <Plus size={16} aria-hidden="true" /> Add Customer
+        </Button>
       </div>
       <div className="customer-filters">
         <Select
@@ -121,32 +117,6 @@ export default function CustomersPage() {
         )}
       </div>
       <Pagination totalItems={visible.length} page={currentPage} onPageChange={setPage} label="Customers" />
-      {showAdd && (
-        <CustomerEntryModal
-          agents={[
-            {
-              id: 'agent-riya',
-              name: 'Riya Nair',
-              phone: '9876510234',
-              address: '',
-              initials: 'RN',
-              territory: '',
-              routeId: routes[0]?.id ?? '',
-              routeIds: routes.map((route) => route.id),
-              joiningDate: '2024-06-12',
-              active: true,
-              notes: '',
-            },
-          ]}
-          routes={routes}
-          defaultAgentId="agent-riya"
-          defaultRouteId={routes[0]?.id ?? ''}
-          defaultCadence="Weekly"
-          soloMode
-          onClose={() => setShowAdd(false)}
-          onSave={saveCustomer}
-        />
-      )}
     </section>
   )
 }

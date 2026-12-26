@@ -319,7 +319,8 @@
   display: grid;
   place-items: end center;
   padding: 12px;
-  background: rgb(24 38 31 / 44%);
+  background: rgb(23 34 29 / 48%);
+  backdrop-filter: blur(2px);
 }
 .collection-sheet,
 .route-editor {

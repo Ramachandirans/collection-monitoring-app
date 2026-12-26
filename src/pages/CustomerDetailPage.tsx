@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Plus } from 'lucide-react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import Button from '../components/common/Button'
 import LoanEntryModal from '../components/LoanEntryModal'
+import PaymentModal from '../components/PaymentModal'
 import { useCollectionState } from '../features/collections/CollectionContext'
 import type { LoanDraft, LoanLedgerEntry } from '../types/collection'
 import { formatCurrency } from '../utils/format'
@@ -62,8 +64,10 @@ function LoanCard({ loan, onCollect }: Readonly<{ loan: LoanLedgerEntry; onColle
 
 export default function CustomerDetailPage() {
   const { customerId } = useParams()
-  const { customers, addLoan, saveCollection } = useCollectionState()
+  const navigate = useNavigate()
+  const { customers, routes, addLoan, saveCollection } = useCollectionState()
   const [showLoan, setShowLoan] = useState(false)
+  const [collectingLoan, setCollectingLoan] = useState<LoanLedgerEntry | null>(null)
   const customer = customers.find((item) => item.id === customerId)
 
   if (!customer)
@@ -77,7 +81,7 @@ export default function CustomerDetailPage() {
     )
 
   function collectLoan(loan: LoanLedgerEntry) {
-    saveCollection(loan.id, loan.balance, 'Cash', '')
+    setCollectingLoan(loan)
   }
 
   function saveLoan(draft: LoanDraft) {
@@ -95,7 +99,14 @@ export default function CustomerDetailPage() {
           <p className="eyebrow">CUSTOMER PROFILE</p>
           <h1>{customer.shopName || customer.name}</h1>
         </div>
-        <Button onClick={() => setShowLoan(true)}>+ Add New Loan</Button>
+        <div className="customer-detail-actions">
+          <Button variant="outline" onClick={() => navigate(`/customers/${customer.id}/edit`)}>
+            Edit Customer
+          </Button>
+          <Button onClick={() => setShowLoan(true)}>
+            <Plus size={16} aria-hidden="true" /> Add New Loan
+          </Button>
+        </div>
       </div>
       <div className="customer-profile-details">
         <div>
@@ -173,6 +184,20 @@ export default function CustomerDetailPage() {
           defaultCadence="Weekly"
           onClose={() => setShowLoan(false)}
           onSave={saveLoan}
+        />
+      )}
+      {collectingLoan && (
+        <PaymentModal
+          customer={customer}
+          loan={collectingLoan}
+          routeName={routes.find((route) => route.id === customer.routeId)?.name ?? ''}
+          initialAmount={collectingLoan.balance}
+          formatAmount={formatCurrency}
+          onClose={() => setCollectingLoan(null)}
+          onSave={({ amount, mode, note }) => {
+            saveCollection(collectingLoan.id, amount, mode, note)
+            setCollectingLoan(null)
+          }}
         />
       )}
     </section>

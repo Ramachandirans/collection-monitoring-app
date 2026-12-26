@@ -204,8 +204,8 @@
   margin: 0;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3vw, 2.25rem);
-  font-weight: 500;
+  font-size: var(--text-2xl);
+  font-weight: 700;
   line-height: 1.12;
 }
 .heading-subtitle {
@@ -746,16 +746,11 @@
   color: #839087;
 }
 .select-chevron {
-  width: 9px;
-  height: 9px;
   flex: 0 0 auto;
-  transform: rotate(45deg) translateY(-2px);
-  border-right: 2px solid #65736a;
-  border-bottom: 2px solid #65736a;
   transition: transform 150ms ease;
 }
 .select-custom.is-open .select-chevron {
-  transform: rotate(225deg) translate(-1px, -1px);
+  transform: rotate(180deg);
 }
 .select-popover {
   position: absolute;
@@ -843,14 +838,6 @@
 .select-option:focus-visible {
   outline: 2px solid #78b49a;
   outline-offset: -2px;
-}
-.select-option-check {
-  color: var(--brand);
-  font-size: var(--text-base);
-  opacity: 0;
-}
-.select-option.is-selected .select-option-check {
-  opacity: 1;
 }
 .select-empty {
   display: block;
@@ -1570,8 +1557,11 @@
   z-index: 1;
   width: min(100%, 480px);
   max-height: min(92vh, 760px);
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding: 24px;
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-modal);
@@ -1620,7 +1610,7 @@
   padding: 13px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: #f7faf6;
+  background: var(--surface-raised);
 }
 .payment-customer > span:last-child {
   display: grid;
@@ -1636,8 +1626,12 @@
 }
 .payment-sheet form {
   display: grid;
+  min-height: 0;
+  flex: 1 1 auto;
   gap: 16px;
   margin-top: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .amount-field-row {
   display: grid;
@@ -1651,6 +1645,9 @@
   padding-bottom: 1px;
 }
 .button-save {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
   margin-top: 2px;
 }
 .modal-backdrop > .payment-sheet {
@@ -1768,7 +1765,7 @@
     margin-bottom: 18px;
   }
   .page-heading h1 {
-    font-size: 1.75rem;
+    font-size: var(--text-2xl);
   }
   .heading-subtitle {
     font-size: var(--text-sm);
@@ -2313,7 +2310,9 @@
 .entry-sheet {
   width: min(100% - 32px, 560px);
   max-height: min(92dvh, 840px);
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding: 25px;
   margin: auto;
   border: 1px solid var(--border);
@@ -2338,7 +2337,12 @@
 }
 .entry-form {
   display: grid;
+  min-height: 0;
+  flex: 1 1 auto;
   gap: 15px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1px 5px 8px 1px;
 }
 .entry-subsection {
   display: grid;
@@ -2362,10 +2366,14 @@
   gap: 12px;
 }
 .entry-actions {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
   display: flex;
   justify-content: flex-end;
   gap: 9px;
-  padding-top: 6px;
+  padding: 10px 0 4px;
+  background: var(--surface);
 }
 .profile-dialog[open] {
   display: flex;
@@ -2714,6 +2722,100 @@
     display: grid;
   }
   .financial-custom-range {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.entry-sheet.customer-entry-page-sheet {
+  display: block;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  margin: 24px 0 32px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+}
+.customer-entry-page-sheet .sheet-heading {
+  margin-bottom: 22px;
+}
+.customer-entry-page-sheet .sheet-heading h1 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 750;
+}
+.customer-entry-page-sheet .sheet-heading .icon-button {
+  display: none;
+}
+.customer-entry-page-sheet .entry-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  overflow: visible;
+  flex: none;
+  padding: 0;
+}
+.customer-entry-page-sheet .entry-form > .loan-plan-fields,
+.customer-entry-page-sheet .entry-form > .entry-subsection,
+.customer-entry-page-sheet .entry-form > .customer-notes-field,
+.customer-entry-page-sheet .entry-form > .entry-actions {
+  grid-column: 1 / -1;
+}
+.customer-entry-page-sheet .entry-actions {
+  position: static;
+  padding: 14px 0 0;
+  background: transparent;
+}
+
+.route-assignment-list,
+.entry-form,
+.route-editor form,
+.collection-sheet form,
+.payment-sheet form,
+.profile-payment-list {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.route-assignment-list::-webkit-scrollbar,
+.entry-form::-webkit-scrollbar,
+.route-editor form::-webkit-scrollbar,
+.collection-sheet form::-webkit-scrollbar,
+.payment-sheet form::-webkit-scrollbar,
+.profile-payment-list::-webkit-scrollbar {
+  display: none;
+}
+
+#root *,
+html body .sheet-backdrop *,
+html body .solo-modal-backdrop * {
+  border-color: transparent;
+}
+.checkbox-mark {
+  outline: 1px solid #aebcb1;
+  outline-offset: -1px;
+}
+.checkbox-control input:checked + .checkbox-mark,
+.checkbox-control input:indeterminate + .checkbox-mark {
+  outline-color: var(--brand);
+}
+.input-shell,
+.select-trigger,
+.textarea-control {
+  background: var(--surface-raised);
+}
+.input-shell:focus-within,
+.select-trigger:focus-visible,
+.textarea-control:focus-visible {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+@media (max-width: 680px) {
+  .customer-entry-page-sheet .entry-form {
     grid-template-columns: minmax(0, 1fr);
   }
 }

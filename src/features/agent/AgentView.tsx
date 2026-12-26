@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
+import { Plus } from 'lucide-react'
 import CollectionHistory from '../../components/CollectionHistory'
 import CustomerCollectionCard from '../../components/CustomerCollectionCard'
 import Button from '../../components/common/Button'
@@ -276,7 +277,9 @@ function AgentView({
             <p className="eyebrow">YOUR ROUTES</p>
             <h1 id="routes-title">Routes</h1>
           </div>
-          <Button onClick={onAddRoute}>+ Add Route</Button>
+          <Button onClick={onAddRoute}>
+            <Plus size={16} aria-hidden="true" /> Add Route
+          </Button>
         </div>
         <div className="route-directory">
           {routes.map((route) => {

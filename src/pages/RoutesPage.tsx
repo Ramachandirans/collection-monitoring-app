@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { createPortal } from 'react-dom'
 import Button from '../components/common/Button'
 import Checkbox from '../components/common/Checkbox'
 import Input from '../components/common/Input'
@@ -107,109 +108,114 @@ export default function RoutesPage() {
           )
         })}
       </div>
-      {editor && (
-        <div className="sheet-backdrop" role="presentation">
-          <section className="route-editor" role="dialog" aria-modal="true" aria-labelledby="route-editor-title">
-            <div className="sheet-top">
-              <div>
-                <p className="eyebrow">ROUTE DETAILS</p>
-                <h2 id="route-editor-title">{editor.route ? 'Edit Route' : 'Add Route'}</h2>
-              </div>
-              <Button variant="ghost" onClick={() => setEditor(null)} aria-label="Close">
-                <X size={16} aria-hidden="true" />
-              </Button>
-            </div>
-            <form onSubmit={submit} noValidate>
-              <Input
-                label="Route name"
-                value={editor.name}
-                onChange={(event) =>
-                  setEditor((current) => (current ? { ...current, name: event.target.value } : current))
-                }
-                required
-                error={errors.name}
-              />
-              <Textarea
-                label="Area / landmarks"
-                value={editor.area}
-                onChange={(event) =>
-                  setEditor((current) => (current ? { ...current, area: event.target.value } : current))
-                }
-                rows={3}
-                error={errors.area}
-              />
-              <Checkbox
-                label="Active route"
-                checked={editor.active}
-                onChange={(event) =>
-                  setEditor((current) => (current ? { ...current, active: event.target.checked } : current))
-                }
-              />
-              <fieldset className="route-assignment-fieldset">
-                <legend>
-                  <Users size={16} aria-hidden="true" /> Assigned customers
-                </legend>
-                <Input
-                  className="route-assignment-search"
-                  type="search"
-                  aria-label="Search customers to assign"
-                  placeholder="Search by shop, name or phone"
-                  value={customerSearch}
-                  clearable
-                  onClear={() => setCustomerSearch('')}
-                  onChange={(event) => setCustomerSearch(event.target.value)}
-                />
-                <div className="route-assignment-list">
-                  {filteredCustomers.length > 0 ? (
-                    filteredCustomers.map((customer) => {
-                      const selected = editor.customerIds.includes(customer.id)
-                      return (
-                        <label className={`route-assignment-option ${selected ? 'is-selected' : ''}`} key={customer.id}>
-                          <input
-                            type="checkbox"
-                            checked={selected}
-                            onChange={(event) => {
-                              setEditor((current) => {
-                                if (!current) return current
-                                const customerIds = event.target.checked
-                                  ? [...current.customerIds, customer.id]
-                                  : current.customerIds.filter((id) => id !== customer.id)
-                                return { ...current, customerIds }
-                              })
-                            }}
-                          />
-                          <span className="route-assignment-avatar">
-                            {customer.name
-                              .split(/\s+/)
-                              .map((part) => part[0])
-                              .join('')
-                              .slice(0, 2)}
-                          </span>
-                          <span>
-                            <strong>{customer.shopName || customer.name}</strong>
-                            <small>{customer.name}</small>
-                          </span>
-                          <span className="route-assignment-check" aria-hidden="true">
-                            ✓
-                          </span>
-                        </label>
-                      )
-                    })
-                  ) : (
-                    <p className="route-assignment-empty">No matching customers</p>
-                  )}
+      {editor &&
+        createPortal(
+          <div className="sheet-backdrop" role="presentation">
+            <section className="route-editor" role="dialog" aria-modal="true" aria-labelledby="route-editor-title">
+              <div className="sheet-top">
+                <div>
+                  <p className="eyebrow">ROUTE DETAILS</p>
+                  <h2 id="route-editor-title">{editor.route ? 'Edit Route' : 'Add Route'}</h2>
                 </div>
-              </fieldset>
-              <div className="route-editor-actions">
-                <Button type="button" variant="ghost" onClick={() => setEditor(null)}>
-                  Cancel
+                <Button variant="ghost" onClick={() => setEditor(null)} aria-label="Close">
+                  <X size={16} aria-hidden="true" />
                 </Button>
-                <Button type="submit">Save Route</Button>
               </div>
-            </form>
-          </section>
-        </div>
-      )}
+              <form onSubmit={submit} noValidate>
+                <Input
+                  label="Route name"
+                  value={editor.name}
+                  onChange={(event) =>
+                    setEditor((current) => (current ? { ...current, name: event.target.value } : current))
+                  }
+                  required
+                  error={errors.name}
+                />
+                <Textarea
+                  label="Area / landmarks"
+                  value={editor.area}
+                  onChange={(event) =>
+                    setEditor((current) => (current ? { ...current, area: event.target.value } : current))
+                  }
+                  rows={3}
+                  error={errors.area}
+                />
+                <Checkbox
+                  label="Active route"
+                  checked={editor.active}
+                  onChange={(event) =>
+                    setEditor((current) => (current ? { ...current, active: event.target.checked } : current))
+                  }
+                />
+                <fieldset className="route-assignment-fieldset">
+                  <legend>
+                    <Users size={16} aria-hidden="true" /> Assigned customers
+                  </legend>
+                  <Input
+                    className="route-assignment-search"
+                    type="search"
+                    aria-label="Search customers to assign"
+                    placeholder="Search by shop, name or phone"
+                    value={customerSearch}
+                    clearable
+                    onClear={() => setCustomerSearch('')}
+                    onChange={(event) => setCustomerSearch(event.target.value)}
+                  />
+                  <div className="route-assignment-list">
+                    {filteredCustomers.length > 0 ? (
+                      filteredCustomers.map((customer) => {
+                        const selected = editor.customerIds.includes(customer.id)
+                        return (
+                          <label
+                            className={`route-assignment-option ${selected ? 'is-selected' : ''}`}
+                            key={customer.id}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={selected}
+                              onChange={(event) => {
+                                setEditor((current) => {
+                                  if (!current) return current
+                                  const customerIds = event.target.checked
+                                    ? [...current.customerIds, customer.id]
+                                    : current.customerIds.filter((id) => id !== customer.id)
+                                  return { ...current, customerIds }
+                                })
+                              }}
+                            />
+                            <span className="route-assignment-avatar">
+                              {customer.name
+                                .split(/\s+/)
+                                .map((part) => part[0])
+                                .join('')
+                                .slice(0, 2)}
+                            </span>
+                            <span>
+                              <strong>{customer.shopName || customer.name}</strong>
+                              <small>{customer.name}</small>
+                            </span>
+                            <span className="route-assignment-check" aria-hidden="true">
+                              ✓
+                            </span>
+                          </label>
+                        )
+                      })
+                    ) : (
+                      <p className="route-assignment-empty">No matching customers</p>
+                    )}
+                  </div>
+                </fieldset>
+                <div className="route-editor-actions">
+                  <Button type="button" variant="ghost" onClick={() => setEditor(null)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit">Save Route</Button>
+                </div>
+              </form>
+            </section>
+          </div>,
+          document.body,
+        )}
     </section>
   )
 }

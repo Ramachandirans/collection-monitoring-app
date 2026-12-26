@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
+import { X } from 'lucide-react'
 import Button from './common/Button'
 import Input from './common/Input'
 import Select from './common/Select'
@@ -61,7 +62,7 @@ function RouteEntryModal({ agents, defaultAgentId, soloMode, onClose, onSave }: 
             onClick={onClose}
             aria-label="Close new route form"
           >
-            ×
+            <X size={18} aria-hidden="true" />
           </Button>
         </div>
         <form className="entry-form" onSubmit={submit} noValidate>

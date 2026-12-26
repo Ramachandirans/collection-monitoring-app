@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { ChevronDown } from 'lucide-react'
 
 export interface SelectOption {
   value: string
@@ -179,7 +180,7 @@ function Select({
           <span className={/^-?\d+(\.\d+)?$/.test(currentValue) ? 'numeric' : ''}>
             {selectedOption?.label ?? placeholder ?? 'Select an option'}
           </span>
-          <span className="select-chevron" aria-hidden="true" />
+          <ChevronDown className="select-chevron" size={16} aria-hidden="true" />
         </button>
         <input type="hidden" name={name} value={currentValue} />
         <div id={listboxId} className="select-popover" aria-hidden={!isOpen}>
@@ -221,9 +222,6 @@ function Select({
                     onClick={() => selectOption(option)}
                   >
                     <span>{option.label}</span>
-                    <span className="select-option-check" aria-hidden="true">
-                      ✓
-                    </span>
                   </button>
                 </li>
               ))

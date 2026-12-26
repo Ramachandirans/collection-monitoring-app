@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
-import { X } from 'lucide-react'
+import { ArrowRight, X } from 'lucide-react'
 import Button from './common/Button'
 import Input from './common/Input'
 import Select from './common/Select'
@@ -11,14 +11,23 @@ interface PaymentModalProps {
   customer: CustomerLedgerEntry
   loan: LoanLedgerEntry
   routeName: string
+  initialAmount?: number
   onClose: () => void
   onSave: (payment: { amount: number; mode: PaymentMode; note: string }) => void
   formatAmount: (amount: number) => string
 }
 
-function PaymentModal({ customer, loan, routeName, onClose, onSave, formatAmount }: Readonly<PaymentModalProps>) {
+function PaymentModal({
+  customer,
+  loan,
+  routeName,
+  initialAmount,
+  onClose,
+  onSave,
+  formatAmount,
+}: Readonly<PaymentModalProps>) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const [amount, setAmount] = useState('')
+  const [amount, setAmount] = useState(initialAmount === undefined ? '' : String(initialAmount))
   const [mode, setMode] = useState<PaymentMode>('Cash')
   const [note, setNote] = useState('')
   const [errors, setErrors] = useState<{ amount?: string; mode?: string; note?: string }>({})
@@ -73,7 +82,7 @@ function PaymentModal({ customer, loan, routeName, onClose, onSave, formatAmount
             onClick={onClose}
             aria-label="Close payment form"
           >
-            <X aria-hidden="true" />
+            <X size={18} aria-hidden="true" />
           </Button>
         </div>
         <div className="payment-customer">
@@ -136,7 +145,7 @@ function PaymentModal({ customer, loan, routeName, onClose, onSave, formatAmount
             error={errors.note}
           />
           <Button className="button-save" type="submit" size="lg" fullWidth>
-            Save Payment <span aria-hidden="true">→</span>
+            Save Payment <ArrowRight size={16} aria-hidden="true" />
           </Button>
         </form>
       </section>

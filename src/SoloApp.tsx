@@ -1,4 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
+import { createPortal } from 'react-dom'
+import { Plus, X } from 'lucide-react'
 import Button from './components/common/Button'
 import Input from './components/common/Input'
 import Select from './components/common/Select'
@@ -128,7 +130,7 @@ interface CollectionSheetProps {
 }
 
 function CollectionSheet({ customerName, shopName, loan, onClose, onSave }: Readonly<CollectionSheetProps>) {
-  const [amount, setAmount] = useState('')
+  const [amount, setAmount] = useState(String(loan.balance))
   const [mode, setMode] = useState<PaymentMode>('Cash')
   const [note, setNote] = useState('')
   const numericAmount = Number(amount)
@@ -139,7 +141,7 @@ function CollectionSheet({ customerName, shopName, loan, onClose, onSave }: Read
     if (valid) onSave(numericAmount, mode, note.trim())
   }
 
-  return (
+  return createPortal(
     <div
       className="solo-modal-backdrop"
       role="presentation"
@@ -156,7 +158,7 @@ function CollectionSheet({ customerName, shopName, loan, onClose, onSave }: Read
             <p>{customerName}</p>
           </div>
           <Button variant="ghost" size="sm" className="sheet-close" onClick={onClose} aria-label="Close">
-            ×
+            <X size={18} aria-hidden="true" />
           </Button>
         </div>
         <div className="remaining-line">
@@ -200,7 +202,8 @@ function CollectionSheet({ customerName, shopName, loan, onClose, onSave }: Read
           </Button>
         </form>
       </section>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
@@ -464,7 +467,9 @@ function SoloApp() {
                   <p className="eyebrow">CUSTOMER PROFILE</p>
                   <h1>{selectedCustomer.shopName || selectedCustomer.name}</h1>
                 </div>
-                <Button onClick={() => setLoanCustomerId(selectedCustomer.id)}>+ Add New Loan</Button>
+                <Button onClick={() => setLoanCustomerId(selectedCustomer.id)}>
+                  <Plus size={16} aria-hidden="true" /> Add New Loan
+                </Button>
               </div>
               <div className="profile-details">
                 <div>
@@ -551,7 +556,9 @@ function SoloApp() {
                   <p className="eyebrow">CUSTOMER DIRECTORY</p>
                   <h1 id="customers-title">Customers & Loans</h1>
                 </div>
-                <Button onClick={() => setShowCustomerForm(true)}>+ Add Customer</Button>
+                <Button onClick={() => setShowCustomerForm(true)}>
+                  <Plus size={16} aria-hidden="true" /> Add Customer
+                </Button>
               </div>
               <div className="customer-filters">
                 <Select
@@ -636,7 +643,9 @@ function SoloApp() {
                 <p className="eyebrow">YOUR ROUTES</p>
                 <h1 id="routes-title">Routes</h1>
               </div>
-              <Button onClick={() => setRouteEditor({ name: '', area: '', active: true })}>+ Add Route</Button>
+              <Button onClick={() => setRouteEditor({ name: '', area: '', active: true })}>
+                <Plus size={16} aria-hidden="true" /> Add Route
+              </Button>
             </div>
             <div className="route-grid">
               {routes.map((route) => {
@@ -742,57 +751,59 @@ function SoloApp() {
             />
           ) : null
         })()}
-      {routeEditor && (
-        <div className="solo-modal-backdrop" role="presentation">
-          <section className="route-editor" role="dialog" aria-modal="true" aria-labelledby="route-editor-title">
-            <div className="sheet-top">
-              <div>
-                <p className="eyebrow">ROUTE DETAILS</p>
-                <h2 id="route-editor-title">{routeEditor.id ? 'Edit Route' : 'Add Route'}</h2>
-              </div>
-              <Button variant="ghost" onClick={() => setRouteEditor(null)} aria-label="Close">
-                ×
-              </Button>
-            </div>
-            <form
-              onSubmit={(event) => {
-                event.preventDefault()
-                saveRoute()
-              }}
-            >
-              <Input
-                label="Route name"
-                value={routeEditor.name}
-                onChange={(event) =>
-                  setRouteEditor((current) => (current ? { ...current, name: event.target.value } : current))
-                }
-                required
-              />
-              <Textarea
-                label="Area / landmarks"
-                value={routeEditor.area}
-                onChange={(event) =>
-                  setRouteEditor((current) => (current ? { ...current, area: event.target.value } : current))
-                }
-                rows={3}
-              />
-              <Checkbox
-                label="Active route"
-                checked={routeEditor.active}
-                onChange={(event) =>
-                  setRouteEditor((current) => (current ? { ...current, active: event.target.checked } : current))
-                }
-              />
-              <div className="route-editor-actions">
-                <Button type="button" variant="ghost" onClick={() => setRouteEditor(null)}>
-                  Cancel
+      {routeEditor &&
+        createPortal(
+          <div className="solo-modal-backdrop" role="presentation">
+            <section className="route-editor" role="dialog" aria-modal="true" aria-labelledby="route-editor-title">
+              <div className="sheet-top">
+                <div>
+                  <p className="eyebrow">ROUTE DETAILS</p>
+                  <h2 id="route-editor-title">{routeEditor.id ? 'Edit Route' : 'Add Route'}</h2>
+                </div>
+                <Button variant="ghost" onClick={() => setRouteEditor(null)} aria-label="Close">
+                  <X size={18} aria-hidden="true" />
                 </Button>
-                <Button type="submit">Save Route</Button>
               </div>
-            </form>
-          </section>
-        </div>
-      )}
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  saveRoute()
+                }}
+              >
+                <Input
+                  label="Route name"
+                  value={routeEditor.name}
+                  onChange={(event) =>
+                    setRouteEditor((current) => (current ? { ...current, name: event.target.value } : current))
+                  }
+                  required
+                />
+                <Textarea
+                  label="Area / landmarks"
+                  value={routeEditor.area}
+                  onChange={(event) =>
+                    setRouteEditor((current) => (current ? { ...current, area: event.target.value } : current))
+                  }
+                  rows={3}
+                />
+                <Checkbox
+                  label="Active route"
+                  checked={routeEditor.active}
+                  onChange={(event) =>
+                    setRouteEditor((current) => (current ? { ...current, active: event.target.checked } : current))
+                  }
+                />
+                <div className="route-editor-actions">
+                  <Button type="button" variant="ghost" onClick={() => setRouteEditor(null)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit">Save Route</Button>
+                </div>
+              </form>
+            </section>
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }

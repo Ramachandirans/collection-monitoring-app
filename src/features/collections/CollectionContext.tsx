@@ -4,6 +4,7 @@ import { deriveCustomerLedger, deriveLoanLedger } from '../../utils/collectionMe
 import type {
   CollectionRecord,
   Customer,
+  CustomerDraft,
   CustomerIntakeDraft,
   LoanDraft,
   LoanLedgerEntry,
@@ -25,6 +26,7 @@ interface CollectionState {
   loans: LoanLedgerEntry[]
   collections: CollectionRecord[]
   addCustomer: (draft: CustomerIntakeDraft) => void
+  updateCustomer: (customerId: string, draft: CustomerDraft) => void
   addLoan: (customerId: string, draft: LoanDraft) => void
   saveCollection: (loanId: string, amount: number, mode: PaymentMode, note: string) => void
   addRoute: (draft: { name: string; area: string; customerIds?: string[] }) => void
@@ -71,6 +73,16 @@ export function CollectionProvider({ children }: Readonly<{ children: ReactNode 
         }
         setCustomers((current) => [customer, ...current])
         setLoans((current) => [loan, ...current])
+      },
+      updateCustomer: (customerId, draft) => {
+        setCustomers((current) =>
+          current.map((customer) => (customer.id === customerId ? { ...customer, ...draft } : customer)),
+        )
+        setLoans((current) =>
+          current.map((loan) =>
+            loan.customerId === customerId ? { ...loan, routeId: draft.routeId, agentId: draft.agentId } : loan,
+          ),
+        )
       },
       addLoan: (customerId, draft) => {
         const customer = customers.find((item) => item.id === customerId)

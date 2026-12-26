@@ -1,4 +1,5 @@
 import { useId, type InputHTMLAttributes } from 'react'
+import { X } from 'lucide-react'
 
 interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   label?: string
@@ -48,7 +49,7 @@ function Input({
         {suffix && <span className="input-affix">{suffix}</span>}
         {clearable && props.value && onClear && (
           <button type="button" className="input-clear" onClick={onClear} aria-label={`Clear ${label ?? 'input'}`}>
-            ×
+            <X size={14} aria-hidden="true" />
           </button>
         )}
       </span>

@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
+import { X } from 'lucide-react'
 import Button from '../components/common/Button'
 import Input from '../components/common/Input'
+import Pagination, { ITEMS_PER_PAGE } from '../components/common/Pagination'
 import Select from '../components/common/Select'
 import { useCollectionState } from '../features/collections/CollectionContext'
 import type { CustomerLedgerEntry, LoanLedgerEntry, PaymentMode } from '../types/collection'
@@ -21,12 +24,12 @@ function CollectionSheet({
   onSave: (amount: number, mode: PaymentMode, note: string) => void
 }>) {
   useBodyScrollLock(true)
-  const [amount, setAmount] = useState('')
+  const [amount, setAmount] = useState(String(loan.balance))
   const [mode, setMode] = useState<PaymentMode>('Cash')
   const [note, setNote] = useState('')
   const [errors, setErrors] = useState<{ amount?: string; mode?: string; note?: string }>({})
 
-  return (
+  return createPortal(
     <div
       className="sheet-backdrop"
       role="presentation"
@@ -40,7 +43,7 @@ function CollectionSheet({
             <p>{customer.name}</p>
           </div>
           <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close">
-            ×
+            <X size={18} aria-hidden="true" />
           </Button>
         </div>
         <div className="remaining-line">
@@ -99,7 +102,8 @@ function CollectionSheet({
           </Button>
         </form>
       </section>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
@@ -107,6 +111,7 @@ export default function CollectionsPage() {
   const { routes, customers, loans, collections, saveCollection } = useCollectionState()
   const [routeId, setRouteId] = useState('all')
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<{ customerId: string; loanId: string } | null>(null)
   const navigate = useNavigate()
 
@@ -126,6 +131,9 @@ export default function CollectionsPage() {
       return routeMatches && searchMatches
     })
   }, [customers, routeId, search])
+  const pageCount = Math.max(1, Math.ceil(visible.length / ITEMS_PER_PAGE))
+  const currentPage = Math.min(page, pageCount)
+  const pagedCustomers = visible.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
 
   const selectedCustomer = selected ? customers.find((customer) => customer.id === selected.customerId) : undefined
   const selectedLoan = selected ? loans.find((loan) => loan.id === selected.loanId) : undefined
@@ -154,7 +162,10 @@ export default function CollectionsPage() {
         <Select
           aria-label="Route filter"
           value={routeId}
-          onChange={(event) => setRouteId(event.target.value)}
+          onChange={(event) => {
+            setRouteId(event.target.value)
+            setPage(1)
+          }}
           options={[
             { value: 'all', label: 'All routes' },
             ...routes.map((route) => ({ value: route.id, label: route.name })),
@@ -166,12 +177,18 @@ export default function CollectionsPage() {
           placeholder="Shop, customer or phone"
           value={search}
           clearable
-          onClear={() => setSearch('')}
-          onChange={(event) => setSearch(event.target.value)}
+          onClear={() => {
+            setSearch('')
+            setPage(1)
+          }}
+          onChange={(event) => {
+            setSearch(event.target.value)
+            setPage(1)
+          }}
         />
       </div>
       <div className="customer-list">
-        {visible.map((customer) => {
+        {pagedCustomers.map((customer) => {
           const loan = customer.loans.find((item) => item.status === 'Active' && item.balance > 0)
           return (
             <article className="quick-customer" key={customer.id}>
@@ -204,13 +221,14 @@ export default function CollectionsPage() {
             </article>
           )
         })}
-        {visible.length === 0 && (
+        {pagedCustomers.length === 0 && (
           <div className="empty-state">
             <strong>No customers found</strong>
             <span>Try another route or search.</span>
           </div>
         )}
       </div>
+      <Pagination totalItems={visible.length} page={currentPage} onPageChange={setPage} label="Customers" />
       {selectedCustomer && selectedLoan && (
         <CollectionSheet
           customer={selectedCustomer}

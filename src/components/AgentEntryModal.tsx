@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
+import { X } from 'lucide-react'
 import Button from './common/Button'
 import Checkbox from './common/Checkbox'
 import Input from './common/Input'
@@ -72,7 +73,7 @@ function AgentEntryModal({ routes, defaultRouteId, onClose, onSave }: Readonly<A
             onClick={onClose}
             aria-label="Close new agent form"
           >
-            ×
+            <X size={18} aria-hidden="true" />
           </Button>
         </div>
         <form className="entry-form" onSubmit={submit}>
