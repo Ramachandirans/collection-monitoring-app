@@ -130,7 +130,7 @@ interface CollectionSheetProps {
 }
 
 function CollectionSheet({ customerName, shopName, loan, onClose, onSave }: Readonly<CollectionSheetProps>) {
-  const [amount, setAmount] = useState(String(loan.balance))
+  const [amount, setAmount] = useState('')
   const [mode, setMode] = useState<PaymentMode>('Cash')
   const [note, setNote] = useState('')
   const numericAmount = Number(amount)
@@ -154,7 +154,8 @@ function CollectionSheet({ customerName, shopName, loan, onClose, onSave }: Read
         <div className="sheet-top">
           <div>
             <p className="eyebrow">COLLECT PAYMENT</p>
-            <h2 id="collection-sheet-title">{shopName || customerName}</h2>
+            <h2 id="collection-sheet-title">Collect payment</h2>
+            <strong>{shopName || customerName}</strong>
             <p>{customerName}</p>
           </div>
           <Button variant="ghost" size="sm" className="sheet-close" onClick={onClose} aria-label="Close">
@@ -358,7 +359,7 @@ function SoloApp() {
           <span>R</span>
           <strong>RouteLedger</strong>
         </div>
-        <Button variant="outline" size="sm" onClick={() => setIsLoggedIn(false)}>
+        <Button variant="secondary" size="sm" onClick={() => setIsLoggedIn(false)}>
           Logout
         </Button>
       </header>
@@ -664,7 +665,7 @@ function SoloApp() {
                     <div className="route-card-footer">
                       <span className="numeric">{count} customers</span>
                       <Button
-                        variant="outline"
+                        variant="secondary"
                         onClick={() =>
                           setRouteEditor({
                             id: route.id,
@@ -753,7 +754,11 @@ function SoloApp() {
         })()}
       {routeEditor &&
         createPortal(
-          <div className="solo-modal-backdrop" role="presentation">
+          <div
+            className="solo-modal-backdrop"
+            role="presentation"
+            onMouseDown={(event) => event.target === event.currentTarget && setRouteEditor(null)}
+          >
             <section className="route-editor" role="dialog" aria-modal="true" aria-labelledby="route-editor-title">
               <div className="sheet-top">
                 <div>

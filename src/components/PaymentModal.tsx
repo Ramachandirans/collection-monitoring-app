@@ -11,23 +11,14 @@ interface PaymentModalProps {
   customer: CustomerLedgerEntry
   loan: LoanLedgerEntry
   routeName: string
-  initialAmount?: number
   onClose: () => void
   onSave: (payment: { amount: number; mode: PaymentMode; note: string }) => void
   formatAmount: (amount: number) => string
 }
 
-function PaymentModal({
-  customer,
-  loan,
-  routeName,
-  initialAmount,
-  onClose,
-  onSave,
-  formatAmount,
-}: Readonly<PaymentModalProps>) {
+function PaymentModal({ customer, loan, routeName, onClose, onSave, formatAmount }: Readonly<PaymentModalProps>) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const [amount, setAmount] = useState(initialAmount === undefined ? '' : String(initialAmount))
+  const [amount, setAmount] = useState('')
   const [mode, setMode] = useState<PaymentMode>('Cash')
   const [note, setNote] = useState('')
   const [errors, setErrors] = useState<{ amount?: string; mode?: string; note?: string }>({})
@@ -71,8 +62,8 @@ function PaymentModal({
         <div className="sheet-handle" aria-hidden="true" />
         <div className="sheet-heading">
           <div>
-            <p className="eyebrow">RECORD COLLECTION</p>
-            <h2 id="payment-title">Save payment</h2>
+            <p className="eyebrow">COLLECT PAYMENT</p>
+            <h2 id="payment-title">Collect payment</h2>
           </div>
           <Button
             type="button"

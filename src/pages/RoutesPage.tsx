@@ -100,7 +100,7 @@ export default function RoutesPage() {
               </div>
               <div className="route-card-footer">
                 <span>{count} customers</span>
-                <Button variant="outline" onClick={() => openEdit(route)}>
+                <Button variant="secondary" onClick={() => openEdit(route)}>
                   Edit <Pencil size={14} aria-hidden="true" />
                 </Button>
               </div>
@@ -110,7 +110,11 @@ export default function RoutesPage() {
       </div>
       {editor &&
         createPortal(
-          <div className="sheet-backdrop" role="presentation">
+          <div
+            className="sheet-backdrop"
+            role="presentation"
+            onMouseDown={(event) => event.target === event.currentTarget && setEditor(null)}
+          >
             <section className="route-editor" role="dialog" aria-modal="true" aria-labelledby="route-editor-title">
               <div className="sheet-top">
                 <div>

@@ -100,7 +100,7 @@ export default function CustomerDetailPage() {
           <h1>{customer.shopName || customer.name}</h1>
         </div>
         <div className="customer-detail-actions">
-          <Button variant="outline" onClick={() => navigate(`/customers/${customer.id}/edit`)}>
+          <Button variant="secondary" onClick={() => navigate(`/customers/${customer.id}/edit`)}>
             Edit Customer
           </Button>
           <Button onClick={() => setShowLoan(true)}>
@@ -191,7 +191,6 @@ export default function CustomerDetailPage() {
           customer={customer}
           loan={collectingLoan}
           routeName={routes.find((route) => route.id === customer.routeId)?.name ?? ''}
-          initialAmount={collectingLoan.balance}
           formatAmount={formatCurrency}
           onClose={() => setCollectingLoan(null)}
           onSave={({ amount, mode, note }) => {

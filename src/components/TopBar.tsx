@@ -15,7 +15,7 @@ function TopBar({ onLogout }: Readonly<TopBarProps>) {
           <strong>RouteLedger</strong>
         </a>
         <div className="topbar-tools">
-          <Button variant="outline" size="sm" onClick={onLogout}>
+          <Button variant="secondary" size="sm" onClick={onLogout}>
             Logout
           </Button>
         </div>

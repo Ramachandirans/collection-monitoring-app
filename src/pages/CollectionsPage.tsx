@@ -1,111 +1,12 @@
 import { useMemo, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { X } from 'lucide-react'
 import Button from '../components/common/Button'
 import Input from '../components/common/Input'
 import Pagination, { ITEMS_PER_PAGE } from '../components/common/Pagination'
+import PaymentModal from '../components/PaymentModal'
 import Select from '../components/common/Select'
 import { useCollectionState } from '../features/collections/CollectionContext'
-import type { CustomerLedgerEntry, LoanLedgerEntry, PaymentMode } from '../types/collection'
 import { formatCurrency, formatDate } from '../utils/format'
-import { createCollectionSchema } from '../schemas/collectionSchema'
-import { useBodyScrollLock } from '../hooks/useBodyScrollLock'
-
-function CollectionSheet({
-  customer,
-  loan,
-  onClose,
-  onSave,
-}: Readonly<{
-  customer: CustomerLedgerEntry
-  loan: LoanLedgerEntry
-  onClose: () => void
-  onSave: (amount: number, mode: PaymentMode, note: string) => void
-}>) {
-  useBodyScrollLock(true)
-  const [amount, setAmount] = useState(String(loan.balance))
-  const [mode, setMode] = useState<PaymentMode>('Cash')
-  const [note, setNote] = useState('')
-  const [errors, setErrors] = useState<{ amount?: string; mode?: string; note?: string }>({})
-
-  return createPortal(
-    <div
-      className="sheet-backdrop"
-      role="presentation"
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
-    >
-      <section className="collection-sheet" role="dialog" aria-modal="true" aria-labelledby="collection-sheet-title">
-        <div className="sheet-top">
-          <div>
-            <p className="eyebrow">COLLECT PAYMENT</p>
-            <h2 id="collection-sheet-title">{customer.shopName || customer.name}</h2>
-            <p>{customer.name}</p>
-          </div>
-          <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close">
-            <X size={18} aria-hidden="true" />
-          </Button>
-        </div>
-        <div className="remaining-line">
-          <span>Remaining balance</span>
-          <strong className="numeric">{formatCurrency(loan.balance)}</strong>
-        </div>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            const result = createCollectionSchema(loan.balance).safeParse({ amount, mode, note })
-            if (!result.success) {
-              const fieldErrors = result.error.flatten().fieldErrors
-              setErrors({ amount: fieldErrors.amount?.[0], mode: fieldErrors.mode?.[0], note: fieldErrors.note?.[0] })
-              return
-            }
-            setErrors({})
-            onSave(result.data.amount, result.data.mode, result.data.note ?? '')
-          }}
-          noValidate
-        >
-          <Input
-            id="quick-amount"
-            label="Amount"
-            type="number"
-            inputMode="decimal"
-            min="1"
-            max={loan.balance}
-            step="1"
-            prefix="₹"
-            value={amount}
-            onChange={(event) => setAmount(event.target.value)}
-            error={errors.amount}
-            required
-            autoFocus
-          />
-          <fieldset className="payment-modes">
-            <legend>Payment Mode</legend>
-            <button type="button" className={mode === 'Cash' ? 'is-selected' : ''} onClick={() => setMode('Cash')}>
-              Cash
-            </button>
-            <button type="button" className={mode === 'UPI' ? 'is-selected' : ''} onClick={() => setMode('UPI')}>
-              UPI
-            </button>
-          </fieldset>
-          <Input
-            id="quick-note"
-            label="Note (optional)"
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            maxLength={80}
-            placeholder="Short note"
-            error={errors.note}
-          />
-          <Button type="submit" size="lg" fullWidth>
-            Save Collection
-          </Button>
-        </form>
-      </section>
-    </div>,
-    document.body,
-  )
-}
 
 export default function CollectionsPage() {
   const { routes, customers, loans, collections, saveCollection } = useCollectionState()
@@ -230,11 +131,13 @@ export default function CollectionsPage() {
       </div>
       <Pagination totalItems={visible.length} page={currentPage} onPageChange={setPage} label="Customers" />
       {selectedCustomer && selectedLoan && (
-        <CollectionSheet
+        <PaymentModal
           customer={selectedCustomer}
           loan={selectedLoan}
+          routeName={routes.find((route) => route.id === selectedCustomer.routeId)?.name ?? ''}
+          formatAmount={formatCurrency}
           onClose={() => setSelected(null)}
-          onSave={(amount, mode, note) => {
+          onSave={({ amount, mode, note }) => {
             saveCollection(selectedLoan.id, amount, mode, note)
             setSelected(null)
           }}

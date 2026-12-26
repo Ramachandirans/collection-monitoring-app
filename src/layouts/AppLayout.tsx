@@ -46,7 +46,7 @@ export default function AppLayout() {
           <span>R</span>
           <strong>RouteLedger</strong>
         </NavLink>
-        <Button variant="outline" size="sm" onClick={logout}>
+        <Button variant="secondary" size="sm" onClick={logout}>
           Logout <LogOut size={15} aria-hidden="true" />
         </Button>
       </header>
@@ -87,7 +87,7 @@ export default function AppLayout() {
           })}
         </nav>
         <div className="sidebar-footer">
-          <Button variant="outline" fullWidth onClick={logout}>
+          <Button variant="secondary" fullWidth onClick={logout}>
             Logout <LogOut size={15} aria-hidden="true" />
           </Button>
         </div>
